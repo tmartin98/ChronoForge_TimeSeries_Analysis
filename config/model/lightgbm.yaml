@@ -1,0 +1,28 @@
+# config/model/lightgbm.yaml
+name: lightgbm
+type: ml_lag_based
+
+params:
+  n_estimators: 500
+  learning_rate: 0.05
+  num_leaves: 63
+  max_depth: -1
+  min_child_samples: 20
+  subsample: 0.8
+  colsample_bytree: 0.8
+  reg_alpha: 0.1
+  reg_lambda: 0.1
+  verbose: -1
+
+lags: [1, 2, 3, 24, 48, 168]      # 1h–7d lag set for energy; game lags handled separately
+date_features:
+  - hour
+  - dayofweek
+  - month
+  - is_weekend
+
+optuna:
+  n_trials: 50
+  timeout: 600
+  direction: minimize
+  metric: mae

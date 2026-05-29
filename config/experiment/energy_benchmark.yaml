@@ -1,0 +1,34 @@
+# config/experiment/energy_benchmark.yaml
+# @package _global_
+
+defaults:
+  - data: energy_hu
+  - model:
+      - lightgbm
+      - nbeats
+      - chronos
+  - _self_
+
+experiment:
+  name: "energy_hu_benchmark"
+  mlflow_tracking_uri: "${oc.env:MLFLOW_TRACKING_URI,http://localhost:5000}"
+  tags:
+    dataset: energy_hu
+    run_type: benchmark
+
+evaluation:
+  metrics:
+    - mae
+    - mase
+    - smape
+    - rmse
+  conformal:
+    coverage_levels: [0.90, 0.95]
+    method: enbpi
+  statistical_tests:
+    - diebold_mariano
+    - mcb_nemenyi
+
+output:
+  report_dir: "outputs/reports"
+  artifact_dir: "outputs/artifacts"

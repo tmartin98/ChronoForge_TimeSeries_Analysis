@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}ChronoForge — Forecasting Benchmark Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex flex-col items-center justify-center gap-10">
+
+  <!-- Hero -->
+  <div class="text-center max-w-2xl">
+    <div class="text-5xl mb-4">⚒</div>
+    <h1 class="text-4xl font-bold text-slate-900 mb-3">ChronoForge</h1>
+    <p class="text-slate-500 text-lg leading-relaxed">
+      End-to-end time-series forecasting benchmark.<br>
+      Foundation models vs. classical ML — head-to-head across two domains.
+    </p>
+  </div>
+
+  <!-- Domain cards -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl">
+
+    <!-- Energy card -->
+    <a href="/energy" class="group card hover:shadow-md hover:border-yellow-300 transition-all cursor-pointer">
+      <div class="flex items-start gap-4">
+        <div class="text-4xl">⚡</div>
+        <div>
+          <h2 class="text-xl font-semibold text-slate-800 group-hover:text-yellow-600 transition-colors mb-1">
+            Energy Markets
+          </h2>
+          <p class="text-sm text-slate-500 mb-4">
+            European day-ahead electricity price forecasting (ENTSO-E).<br>
+            HU · DE · AT markets — 13 models benchmarked.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="metric-badge">ENTSO-E prices</span>
+            <span class="metric-badge">Open-Meteo exog</span>
+            <span class="metric-badge">MASE · sMAPE</span>
+            <span class="metric-badge">Conformal PI</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2 text-xs text-slate-400">
+        <a href="/energy" class="hover:text-yellow-600 font-medium transition-colors">Dashboard →</a>
+        <span>·</span>
+        <a href="/energy/forecast" class="hover:text-yellow-600 transition-colors">Forecast</a>
+        <span>·</span>
+        <a href="/energy/compare" class="hover:text-yellow-600 transition-colors">Compare</a>
+        <span>·</span>
+        <a href="/energy/leaderboard" class="hover:text-yellow-600 transition-colors">Leaderboard</a>
+      </div>
+    </a>
+
+    <!-- NHL card -->
+    <a href="/nhl" class="group card hover:shadow-md hover:border-blue-300 transition-all cursor-pointer">
+      <div class="flex items-start gap-4">
+        <div class="text-4xl">🏒</div>
+        <div>
+          <h2 class="text-xl font-semibold text-slate-800 group-hover:text-blue-600 transition-colors mb-1">
+            NHL Analytics
+          </h2>
+          <p class="text-sm text-slate-500 mb-4">
+            Team performance time-series forecasting.<br>
+            Goals &amp; shots per game — 2024/25 season.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="metric-badge">NHL API</span>
+            <span class="metric-badge">10 teams</span>
+            <span class="metric-badge">Goals · Shots</span>
+            <span class="metric-badge">Walk-forward CV</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex gap-2 text-xs text-slate-400">
+        <a href="/nhl" class="hover:text-blue-600 font-medium transition-colors">Standings →</a>
+        <span>·</span>
+        <a href="/nhl/games" class="hover:text-blue-600 transition-colors">Games</a>
+        <span>·</span>
+        <a href="/nhl/forecast" class="hover:text-blue-600 transition-colors">Forecast</a>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- Tech stack row -->
+  <div class="flex flex-wrap justify-center gap-3 max-w-2xl">
+    {% for badge in ["Python 3.11", "Flask 3", "DuckDB", "Polars", "Plotly", "HTMX", "LightGBM", "N-BEATS", "TFT", "Chronos", "Moirai", "TimesFM"] %}
+    <span class="text-xs bg-slate-100 text-slate-500 border border-slate-200 px-2.5 py-1 rounded-full font-mono">{{ badge }}</span>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

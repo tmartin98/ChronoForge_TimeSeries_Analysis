@@ -1,0 +1,39 @@
+# config/data/nhl.yaml
+# NHL team-game statistics time series
+
+dataset: nhl
+description: "NHL team game-by-game performance metrics (xG, Corsi%, PDO)"
+
+sources:
+  nhl_api:
+    base_url: "https://api-web.nhle.com"
+    season_start: 2010
+    season_end: 2025
+    game_type: 02          # regular season
+  moneypuck:
+    url: "https://moneypuck.com/moneypuck/playerData/careers/gameByGame/all_teams.csv"
+
+date_range:
+  start: "2010-10-01"
+  end: "2025-04-30"
+
+schema:
+  time_col: game_date
+  target_col: xGoalsFor
+  unique_id_col: team_id
+  freq: null               # irregular (game schedule)
+
+hierarchy:
+  levels:
+    - league
+    - conference
+    - division
+    - team
+
+splits:
+  train_end: "2023-04-30"
+  val_end:   "2024-04-30"
+  # test: 2024-10-01 → 2025-04-30
+
+holdout_strategy: "season_walk_forward"
+horizon: 5               # next 5 games

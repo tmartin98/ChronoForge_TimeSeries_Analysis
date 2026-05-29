@@ -1,0 +1,15 @@
+# config/model/chronos.yaml
+name: chronos
+type: foundation_model
+
+model_id: "amazon/chronos-t5-small"   # small = 46M params, fast on CPU
+device_map: cpu                        # "cuda" if GPU available
+torch_dtype: bfloat16
+prediction_length: 24
+num_samples: 20                        # probabilistic samples per step
+
+context_length: 512                    # max context window
+batch_size: 4
+
+# zero-shot only in MVP; fine-tuning skipped
+fine_tune: false

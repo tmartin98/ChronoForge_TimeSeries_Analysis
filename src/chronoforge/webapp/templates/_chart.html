@@ -1,0 +1,8 @@
+{# Partial — chart only, swapped by HTMX #}
+<div id="forecast-chart" style="height:400px;"></div>
+<script>
+  (function () {
+    const raw = {{ chart_json | safe }};
+    Plotly.newPlot('forecast-chart', raw.data, raw.layout, {responsive: true, displayModeBar: false});
+  })();
+</script>

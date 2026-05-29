@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ChronoForge{% endblock %}</title>
+
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-2.35.0.min.js" defer></script>
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-ksv4N2s2kkxvkONH0d3HmBjouRnEY24xJHo6NnGSAOuiHwBqxHmPRjgCWNPR5JV" crossorigin="anonymous" defer></script>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'ui-sans-serif', 'system-ui'],
+            mono: ['"JetBrains Mono"', 'ui-monospace'],
+          },
+          colors: {
+            brand: { 400: '#60a5fa', 600: '#2563eb', 800: '#1e40af' },
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'DM Sans', ui-sans-serif, system-ui; }
+    .nav-link { @apply text-slate-400 hover:text-white transition-colors text-sm font-medium; }
+    .nav-link.active { @apply text-white border-b-2 border-blue-400; }
+    .card { @apply bg-white rounded-xl shadow-sm border border-slate-100 p-5; }
+    .btn-primary { @apply bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition-colors; }
+    .btn-secondary { @apply bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-4 py-2 rounded-lg transition-colors; }
+    .metric-badge { @apply font-mono text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded; }
+    .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+    .htmx-request .htmx-indicator { opacity: 1; }
+    .htmx-request.htmx-indicator { opacity: 1; }
+  </style>
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top nav -->
+  <nav class="bg-slate-900 text-white px-6 py-3 flex items-center gap-6 shadow-lg sticky top-0 z-40">
+    <a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-white text-base shrink-0">
+      <span class="text-blue-400 text-lg">⚒</span> ChronoForge
+    </a>
+
+    <!-- Energy section -->
+    <div class="flex items-center gap-1">
+      <span class="text-yellow-400 text-xs">⚡</span>
+      <span class="text-slate-500 text-xs font-semibold uppercase tracking-widest mr-1">Energy</span>
+      <a href="/energy"            class="nav-link {% if request.endpoint == 'views.dashboard' %}active{% endif %}">Dashboard</a>
+      <span class="text-slate-700">·</span>
+      <a href="/energy/forecast"   class="nav-link {% if request.endpoint == 'views.forecast_form' %}active{% endif %}">Forecast</a>
+      <span class="text-slate-700">·</span>
+      <a href="/energy/compare"    class="nav-link {% if request.endpoint == 'views.compare' %}active{% endif %}">Compare</a>
+      <span class="text-slate-700">·</span>
+      <a href="/energy/leaderboard" class="nav-link {% if request.endpoint == 'views.leaderboard' %}active{% endif %}">Leaderboard</a>
+    </div>
+
+    <!-- Divider -->
+    <div class="w-px h-5 bg-slate-700"></div>
+
+    <!-- NHL section -->
+    <div class="flex items-center gap-1">
+      <span class="text-slate-400 text-xs">🏒</span>
+      <span class="text-slate-500 text-xs font-semibold uppercase tracking-widest mr-1">NHL</span>
+      <a href="/nhl"          class="nav-link {% if request.endpoint == 'nhl.nhl_dashboard' %}active{% endif %}">Standings</a>
+      <span class="text-slate-700">·</span>
+      <a href="/nhl/games"    class="nav-link {% if request.endpoint == 'nhl.nhl_games' %}active{% endif %}">Games</a>
+      <span class="text-slate-700">·</span>
+      <a href="/nhl/forecast" class="nav-link {% if request.endpoint == 'nhl.nhl_forecast' %}active{% endif %}">Forecast</a>
+    </div>
+
+    <div class="ml-auto flex items-center gap-3">
+      <span class="text-slate-500 text-xs font-mono">API: <a href="/api/healthz" class="text-blue-400 hover:text-blue-300">/api/healthz</a></span>
+    </div>
+  </nav>
+
+  <!-- Page content -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="mb-4 px-4 py-3 rounded-lg text-sm
+          {% if category == 'error' %}bg-red-50 text-red-700 border border-red-200
+          {% else %}bg-blue-50 text-blue-700 border border-blue-200{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 text-center text-xs text-slate-400 py-4">
+    ChronoForge · end-to-end time-series forecasting benchmark ·
+    <a href="https://github.com" class="hover:text-blue-500 transition-colors">GitHub</a>
+  </footer>
+
+</body>
+</html>

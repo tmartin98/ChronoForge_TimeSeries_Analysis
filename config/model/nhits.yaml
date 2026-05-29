@@ -1,0 +1,12 @@
+# config/model/nhits.yaml
+# N-HiTS — production config (GPU)
+_target_: chronoforge.models.nbeats_model.NHITSForecaster
+
+input_size: 168
+horizon: 24
+max_steps: 500
+scaler_type: robust
+gradient_clip_val: 1.0
+seed: 42
+
+quantile_levels: [0.1, 0.5, 0.9]

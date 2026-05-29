@@ -1,0 +1,38 @@
+# config/data/energy_hu.yaml
+# Hungarian day-ahead electricity price dataset (ENTSO-E / HUPX)
+
+dataset: energy_hu
+description: "Hungarian HUPX day-ahead electricity prices (EUR/MWh), hourly"
+
+sources:
+  entsoe:
+    domain: "10YHU-MAVIR----U"   # Hungary bidding zone
+    resolution: PT60M
+    doc_status: A16              # Actual total load
+  open_meteo:
+    latitude: 47.4979            # Budapest
+    longitude: 19.0402
+    variables:
+      - temperature_2m
+      - windspeed_10m
+      - shortwave_radiation
+      - precipitation
+
+date_range:
+  start: "2018-01-01"
+  end: "2025-12-31"
+
+schema:
+  time_col: ds
+  target_col: y
+  unique_id_col: unique_id
+  freq: "1h"
+
+splits:
+  train_end: "2024-06-30"
+  val_end:   "2024-12-31"
+  # test: 2025-01-01 → 2025-12-31
+
+holdout_strategy: "expanding_window"
+n_windows: 12
+horizon: 24          # 24-hour day-ahead forecast

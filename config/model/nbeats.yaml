@@ -1,0 +1,19 @@
+# config/model/nbeats.yaml
+name: nbeats
+type: deep_learning
+
+params:
+  input_size: 168        # 7 days of history
+  h: 24                  # forecast horizon
+  max_steps: 1000
+  learning_rate: 1.0e-3
+  batch_size: 32
+  num_stacks: 30
+  num_blocks: 1
+  num_layers: 4
+  layer_widths: 256
+  scaler_type: standard
+  val_check_steps: 100
+  early_stop_patience_steps: 5
+
+accelerator: auto        # "cpu" | "gpu" | "auto" — overridden by _nf_utils.ACCELERATOR at runtime

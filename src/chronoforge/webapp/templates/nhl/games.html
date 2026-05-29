@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}NHL Games — ChronoForge{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-2 mb-1">
+  <span class="text-slate-500">🏒</span>
+  <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">NHL Analytics</span>
+</div>
+<h1 class="text-2xl font-semibold mb-6">Games</h1>
+
+<!-- Team filter -->
+<form method="get" class="flex flex-wrap items-end gap-4 mb-6">
+  <div>
+    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Team</label>
+    <select name="team" class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+            onchange="this.form.submit()">
+      <option value="">All teams</option>
+      {% for t in teams %}
+      <option value="{{ t }}" {% if t == selected_team %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn-secondary self-end">Filter</button>
+  {% if selected_team %}
+  <a href="/nhl/games" class="btn-secondary self-end text-slate-400 hover:text-slate-600">Clear ×</a>
+  {% endif %}
+</form>
+
+{% if games %}
+<div class="card overflow-hidden p-0">
+  <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <span class="text-sm text-slate-500">{{ games | length }} game(s){% if selected_team %} for <strong>{{ selected_team }}</strong>{% endif %}</span>
+  </div>
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 border-b border-slate-100">
+      <tr>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Date</th>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Home</th>
+        <th class="text-center px-4 py-3 font-medium text-slate-600">Score</th>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Away</th>
+        <th class="text-right px-4 py-3 font-medium text-slate-600">Shots H</th>
+        <th class="text-right px-4 py-3 font-medium text-slate-600">Shots A</th>
+        <th class="text-right px-4 py-3 font-medium text-slate-600">Season</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in games %}
+      <tr class="border-b border-slate-50 hover:bg-slate-50 transition-colors">
+        <td class="px-4 py-2.5 text-slate-500 font-mono text-xs">{{ g.game_date }}</td>
+        <td class="px-4 py-2.5 font-medium {% if selected_team and g.home_team == selected_team %}text-blue-700{% endif %}">
+          <a href="/nhl/games?team={{ g.home_team }}" class="hover:text-blue-600 transition-colors">{{ g.home_team }}</a>
+        </td>
+        <td class="px-4 py-2.5 text-center font-mono font-bold text-base">
+          <span class="{% if g.home_score > g.away_score %}text-green-600{% else %}text-slate-500{% endif %}">{{ g.home_score }}</span>
+          <span class="text-slate-300 mx-1">–</span>
+          <span class="{% if g.away_score > g.home_score %}text-green-600{% else %}text-slate-500{% endif %}">{{ g.away_score }}</span>
+        </td>
+        <td class="px-4 py-2.5 font-medium {% if selected_team and g.away_team == selected_team %}text-blue-700{% endif %}">
+          <a href="/nhl/games?team={{ g.away_team }}" class="hover:text-blue-600 transition-colors">{{ g.away_team }}</a>
+        </td>
+        <td class="px-4 py-2.5 text-right font-mono text-slate-400 text-xs">{{ g.home_shots if g.home_shots else '—' }}</td>
+        <td class="px-4 py-2.5 text-right font-mono text-slate-400 text-xs">{{ g.away_shots if g.away_shots else '—' }}</td>
+        <td class="px-4 py-2.5 text-right font-mono text-xs text-slate-300">{{ g.season }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card text-center text-slate-400 py-10">
+  No games found{% if selected_team %} for team <strong>{{ selected_team }}</strong>{% endif %}.
+</div>
+{% endif %}
+{% endblock %}

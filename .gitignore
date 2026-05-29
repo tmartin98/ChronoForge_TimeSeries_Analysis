@@ -1,0 +1,68 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Testing + coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Mypy
+.mypy_cache/
+
+# Ruff
+.ruff_cache/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# PyTorch Lightning
+lightning_logs/
+
+# DVC
+/tmp/
+*.dvc/tmp/
+
+# Data (DVC tracked)
+data/raw/
+data/curated/
+data/features/
+
+# Outputs / reports
+outputs/
+reports/
+
+# Hydra
+multirun/
+.hydra/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Scratch / debug files
+_debug_*.py
+_scratch_*.py
+

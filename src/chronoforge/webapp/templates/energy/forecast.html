@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Energy Forecast — ChronoForge{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-2 mb-1">
+  <span class="text-yellow-500">⚡</span>
+  <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">Energy Markets</span>
+</div>
+<h1 class="text-2xl font-semibold mb-1">Run a forecast</h1>
+<p class="text-slate-500 text-sm mb-6">Select a model and market, then hit <em>Forecast</em>. The chart updates without a full page reload.</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+  <!-- Controls -->
+  <div class="lg:col-span-1 card flex flex-col gap-4">
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Model</label>
+      <select id="model-select" name="model"
+              hx-get="/energy/forecast/chart"
+              hx-target="#chart-container"
+              hx-trigger="change"
+              hx-include="#market-select,#model-select"
+              hx-indicator="#spinner"
+              class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        {% for m in models %}
+        <option value="{{ m.key }}">{{ m.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1">Market</label>
+      <select id="market-select" name="market"
+              hx-get="/energy/forecast/chart"
+              hx-target="#chart-container"
+              hx-trigger="change"
+              hx-include="#market-select,#model-select"
+              hx-indicator="#spinner"
+              class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+        {% for m in markets %}
+        <option value="{{ m }}">{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="spinner" class="htmx-indicator flex items-center gap-2 text-sm text-blue-600">
+      <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
+      </svg>
+      Loading…
+    </div>
+
+    <div class="border-t border-slate-100 pt-4">
+      <p class="text-xs text-slate-400">
+        Forecasts are generated live from your local model registry.
+        Foundation models may take a few seconds to load.
+      </p>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="lg:col-span-3 card p-0 overflow-hidden">
+    <div id="chart-container" class="p-5">
+      <div id="forecast-chart" style="height:400px;">
+        <div class="flex items-center justify-center h-full text-slate-400 text-sm">
+          Select a model above to load a forecast.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

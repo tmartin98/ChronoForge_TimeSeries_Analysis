@@ -1,0 +1,47 @@
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: "Dataset to evaluate (energy_hu | nhl)"
+        required: true
+        default: "energy_hu"
+        type: choice
+        options: ["energy_hu", "nhl"]
+      models:
+        description: "Comma-separated model names (e.g. lightgbm,nbeats,chronos)"
+        required: false
+        default: "lightgbm,nbeats"
+
+jobs:
+  eval:
+    name: Run benchmark evaluation
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Install project
+        run: uv sync --frozen
+
+      - name: Run evaluation pipeline
+        env:
+          MLFLOW_TRACKING_URI: ${{ secrets.MLFLOW_TRACKING_URI }}
+        run: |
+          uv run python -m chronoforge.pipelines.eval_pipeline \
+            dataset=${{ github.event.inputs.dataset }} \
+            models="${{ github.event.inputs.models }}"
+
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.run_id }}
+          path: outputs/reports/
+          retention-days: 30

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}NHL Standings — ChronoForge{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-2 mb-1">
+  <span class="text-slate-500">🏒</span>
+  <span class="text-xs font-semibold text-slate-400 uppercase tracking-widest">NHL Analytics</span>
+</div>
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold">Standings — {{ season }}</h1>
+    <p class="text-slate-500 text-sm mt-1">Win/loss record · goals · GPG from ingested game data</p>
+  </div>
+  <a href="/nhl/forecast" class="btn-primary">Run forecast →</a>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-5 gap-6 mb-8">
+  <!-- Standings table — wider -->
+  <div class="xl:col-span-3 card overflow-hidden p-0">
+    <div class="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-600">Team standings</h2>
+      <span class="text-xs text-slate-400">{{ standings | length }} teams</span>
+    </div>
+    {% if standings %}
+    <table class="min-w-full text-sm">
+      <thead class="bg-slate-50 border-b border-slate-100">
+        <tr>
+          <th class="text-left px-3 py-3 font-medium text-slate-600 w-8">#</th>
+          <th class="text-left px-3 py-3 font-medium text-slate-600">Team</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">W</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">L</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">GP</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">G+</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">G−</th>
+          <th class="text-right px-3 py-3 font-medium text-slate-600">GPG</th>
+          <th class="px-3 py-3 font-medium text-slate-600 w-28">Win %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in standings %}
+        {% set pct = (row.wins / row.gp * 100) if row.gp > 0 else 0 %}
+        <tr class="border-b border-slate-50 hover:bg-slate-50 transition-colors {% if loop.index == 1 %}bg-yellow-50/40{% endif %}">
+          <td class="px-3 py-2.5 text-slate-400 font-mono text-xs">
+            {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+          </td>
+          <td class="px-3 py-2.5 font-bold tracking-wide">
+            <a href="/nhl/games?team={{ row.team }}" class="hover:text-blue-600 transition-colors">{{ row.team }}</a>
+          </td>
+          <td class="px-3 py-2.5 text-right font-mono font-semibold text-green-600">{{ row.wins }}</td>
+          <td class="px-3 py-2.5 text-right font-mono text-red-400">{{ row.losses }}</td>
+          <td class="px-3 py-2.5 text-right font-mono text-slate-400 text-xs">{{ row.gp }}</td>
+          <td class="px-3 py-2.5 text-right font-mono text-slate-600">{{ row.goals_for }}</td>
+          <td class="px-3 py-2.5 text-right font-mono text-slate-400">{{ row.goals_against }}</td>
+          <td class="px-3 py-2.5 text-right font-mono">
+            <span class="metric-badge">{{ "%.2f" | format(row.gpg) }}</span>
+          </td>
+          <td class="px-3 py-2.5">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div class="h-2 rounded-full {% if pct >= 60 %}bg-green-500{% elif pct >= 45 %}bg-blue-400{% else %}bg-red-400{% endif %}"
+                     style="width: {{ pct | round(0) | int }}%"></div>
+              </div>
+              <span class="text-xs font-mono text-slate-500 w-10 text-right">{{ "%.0f" | format(pct) }}%</span>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="p-8 text-center text-slate-400 text-sm">No standings data available.</div>
+    {% endif %}
+  </div>
+
+  <!-- Standings bar chart -->
+  <div class="xl:col-span-2 card">
+    <h2 class="text-sm font-semibold text-slate-600 mb-3">Wins by team</h2>
+    <div id="standings-chart" style="height:400px;"></div>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        const raw = {{ standings_chart_json | safe }};
+        Plotly.newPlot('standings-chart', raw.data, raw.layout, {responsive: true, displayModeBar: false});
+      });
+    </script>
+  </div>
+</div>
+
+<!-- Recent games -->
+<h2 class="text-lg font-semibold mb-3">Recent games</h2>
+{% if recent_games %}
+<div class="card overflow-hidden p-0">
+  <table class="min-w-full text-sm">
+    <thead class="bg-slate-50 border-b border-slate-100">
+      <tr>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Date</th>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Home</th>
+        <th class="text-center px-4 py-3 font-medium text-slate-600">Score</th>
+        <th class="text-left px-4 py-3 font-medium text-slate-600">Away</th>
+        <th class="text-right px-4 py-3 font-medium text-slate-600">Shots H</th>
+        <th class="text-right px-4 py-3 font-medium text-slate-600">Shots A</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for g in recent_games %}
+      <tr class="border-b border-slate-50 hover:bg-slate-50 transition-colors">
+        <td class="px-4 py-2.5 text-slate-500 font-mono text-xs">{{ g.game_date }}</td>
+        <td class="px-4 py-2.5 font-medium">
+          <a href="/nhl/games?team={{ g.home_team }}" class="hover:text-blue-600 transition-colors">{{ g.home_team }}</a>
+        </td>
+        <td class="px-4 py-2.5 text-center font-mono font-bold text-base">
+          <span class="{% if g.home_score > g.away_score %}text-green-600{% else %}text-slate-500{% endif %}">{{ g.home_score }}</span>
+          <span class="text-slate-300 mx-1">–</span>
+          <span class="{% if g.away_score > g.home_score %}text-green-600{% else %}text-slate-500{% endif %}">{{ g.away_score }}</span>
+        </td>
+        <td class="px-4 py-2.5 font-medium">
+          <a href="/nhl/games?team={{ g.away_team }}" class="hover:text-blue-600 transition-colors">{{ g.away_team }}</a>
+        </td>
+        <td class="px-4 py-2.5 text-right font-mono text-slate-400 text-xs">{{ g.home_shots if g.home_shots else '—' }}</td>
+        <td class="px-4 py-2.5 text-right font-mono text-slate-400 text-xs">{{ g.away_shots if g.away_shots else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card text-center text-slate-400 py-10">No game data yet.</div>
+{% endif %}
+{% endblock %}

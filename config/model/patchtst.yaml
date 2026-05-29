@@ -1,0 +1,15 @@
+# config/model/patchtst.yaml
+# PatchTST — production config (GPU)
+_target_: chronoforge.models.patchtst_model.PatchTSTForecaster
+
+input_size: 512        # 21-day lookback (patch transformers benefit from long windows)
+horizon: 24
+patch_len: 16
+stride: 8
+encoder_layers: 3
+hidden_size: 128
+max_steps: 300
+learning_rate: 1.0e-3
+batch_size: 64
+gradient_clip_val: 1.0
+seed: 42
